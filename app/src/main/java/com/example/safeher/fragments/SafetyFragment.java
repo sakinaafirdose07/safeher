@@ -16,7 +16,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.safeher.R;
+import com.example.safeher.activities.DistressDetectionActivity;
 import com.example.safeher.activities.EmergencyContactsActivity;
+import com.example.safeher.activities.FakeCallSetupActivity;
 import com.example.safeher.activities.LiveSosViewerActivity;
 import com.example.safeher.activities.NearbyPoliceActivity;
 import com.example.safeher.activities.SosResultActivity;
@@ -68,6 +70,22 @@ public class SafetyFragment extends Fragment {
                 "Find nearest police stations, directions, phone & 112 help",
                 v -> startActivity(new Intent(requireContext(), NearbyPoliceActivity.class)));
         rootCol.addView(nearbyCard, UiFactory.matchWrapParams(context, 12));
+
+        // Distress Detection module (Member 3 - Step 7)
+        MaterialCardView distressCard = UiFactory.createActionCard(
+                context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
+                "Distress Detection",
+                "Foreground fall & shake monitoring with SOS countdown",
+                v -> startActivity(new Intent(requireContext(), DistressDetectionActivity.class)));
+        rootCol.addView(distressCard, UiFactory.matchWrapParams(context, 12));
+
+        // Fake Call Assistance module (Member 3 - Step 10)
+        MaterialCardView fakeCallCard = UiFactory.createActionCard(
+                context, R.drawable.ic_person, UiFactory.COLOR_PRIMARY,
+                "Fake Call Assistance",
+                "Simulate an incoming call to exit unsafe situations",
+                v -> startActivity(new Intent(requireContext(), FakeCallSetupActivity.class)));
+        rootCol.addView(fakeCallCard, UiFactory.matchWrapParams(context, 12));
 
         // Track Live SOS Location (contact-facing screen)
         MaterialCardView liveTrackerCard = UiFactory.createActionCard(
