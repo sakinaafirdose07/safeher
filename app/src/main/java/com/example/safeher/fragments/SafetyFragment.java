@@ -22,6 +22,7 @@ import com.example.safeher.activities.FakeCallSetupActivity;
 import com.example.safeher.activities.LiveSosViewerActivity;
 import com.example.safeher.activities.NearbyPoliceActivity;
 import com.example.safeher.activities.SosResultActivity;
+import com.example.safeher.activities.VoiceSosActivity;
 import com.example.safeher.models.EmergencyContact;
 import com.example.safeher.repositories.EmergencyContactRepository;
 import com.example.safeher.repositories.RepositoryCallback;
@@ -78,6 +79,14 @@ public class SafetyFragment extends Fragment {
                 "Foreground fall & shake monitoring with SOS countdown",
                 v -> startActivity(new Intent(requireContext(), DistressDetectionActivity.class)));
         rootCol.addView(distressCard, UiFactory.matchWrapParams(context, 12));
+
+        // Voice-Activated SOS module
+        MaterialCardView voiceSosCard = UiFactory.createActionCard(
+                context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
+                "Voice-Activated SOS",
+                "Foreground speech recognition to trigger emergency SOS",
+                v -> startActivity(new Intent(requireContext(), VoiceSosActivity.class)));
+        rootCol.addView(voiceSosCard, UiFactory.matchWrapParams(context, 12));
 
         // Fake Call Assistance module (Member 3 - Step 10)
         MaterialCardView fakeCallCard = UiFactory.createActionCard(
