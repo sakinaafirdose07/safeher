@@ -36,4 +36,19 @@ public class PoliceStationHelperTest {
         assertTrue(farther.hasPhoneNumber());
         assertEquals("1.55 km away", farther.formatDistance());
     }
+
+    @Test
+    public void buildOverpassQuery_usesFiveKmRadiusAndLocaleUsDecimals() {
+        String query = PoliceStationHelper.buildOverpassQuery(12.971600, 77.594600);
+        assertTrue(query.contains("around:5000,12.971600,77.594600"));
+        assertTrue(query.contains("\"amenity\"=\"police\""));
+        assertTrue(query.contains("[out:json]"));
+    }
+
+    @Test
+    public void getOverpassEndpoints_includesPrimaryAndFallbackMirrors() {
+        assertTrue(PoliceStationHelper.getOverpassEndpoints().size() >= 2);
+        assertEquals("https://overpass-api.de/api/interpreter",
+                PoliceStationHelper.getOverpassEndpoints().get(0));
+    }
 }

@@ -119,6 +119,80 @@ public class SafetyChatbotEngineTest {
     }
 
     @Test
+    public void naturalLanguageIntents_returnAppropriateResponsesWithoutWelcomeFallback() {
+        String welcome = SafetyChatbotEngine.getWelcomeMessage();
+
+        // 1. Call for help quickly & 8. Immediate help
+        for (String q : new String[]{"How can I call for help quickly?", "I need immediate help."}) {
+            SafetyChatbotEngine.ChatbotResponse res = SafetyChatbotEngine.getResponse(q);
+            assertFalse("Should not return welcome for: " + q, res.getMessage().equals(welcome));
+            assertTrue(res.getMessage().contains("Emergency Safety Steps"));
+            assertTrue(res.getMessage().contains("112"));
+            assertFalse(res.hasAction());
+        }
+
+        // 2. Following me & 3. Harassed
+        for (String q : new String[]{"Someone is following me.", "I am being harassed."}) {
+            SafetyChatbotEngine.ChatbotResponse res = SafetyChatbotEngine.getResponse(q);
+            assertFalse(res.getMessage().equals(welcome));
+            assertTrue(res.getMessage().contains("following or harassing"));
+            assertTrue(res.getMessage().contains("112"));
+            assertFalse(res.hasAction());
+        }
+
+        // 4. Feel unsafe
+        SafetyChatbotEngine.ChatbotResponse unsafeRes =
+                SafetyChatbotEngine.getResponse("I feel unsafe.");
+        assertFalse(unsafeRes.getMessage().equals(welcome));
+        assertTrue(unsafeRes.getMessage().contains("if you feel unsafe"));
+        assertTrue(unsafeRes.getMessage().contains("112"));
+        assertFalse(unsafeRes.hasAction());
+
+        // 5. Travelling alone & 6. Travelling at night
+        for (String q : new String[]{"I am travelling alone.", "I am travelling at night."}) {
+            SafetyChatbotEngine.ChatbotResponse res = SafetyChatbotEngine.getResponse(q);
+            assertFalse(res.getMessage().equals(welcome));
+            assertTrue(res.getMessage().contains("Safe Journey"));
+            assertTrue(res.getMessage().contains("112"));
+            assertFalse(res.hasAction());
+        }
+
+        // 7. Activate SOS
+        SafetyChatbotEngine.ChatbotResponse sosRes =
+                SafetyChatbotEngine.getResponse("How do I activate SOS?");
+        assertFalse(sosRes.getMessage().equals(welcome));
+        assertTrue(sosRes.getMessage().contains("How SOS Works in SafeHer"));
+        assertTrue(sosRes.getMessage().contains("5-second countdown"));
+        assertTrue(sosRes.getMessage().contains("Firestore"));
+        assertFalse(sosRes.getMessage().contains("UI preview"));
+        assertFalse(sosRes.hasAction());
+
+        // 9. I am lost
+        SafetyChatbotEngine.ChatbotResponse lostRes =
+                SafetyChatbotEngine.getResponse("I am lost.");
+        assertFalse(lostRes.getMessage().equals(welcome));
+        assertTrue(lostRes.getMessage().contains("if you are lost"));
+        assertTrue(lostRes.getMessage().contains("112"));
+        assertFalse(lostRes.hasAction());
+
+        // 10. Emergency contacts
+        SafetyChatbotEngine.ChatbotResponse contactsRes =
+                SafetyChatbotEngine.getResponse("How do I contact my emergency contacts?");
+        assertFalse(contactsRes.getMessage().equals(welcome));
+        assertTrue(contactsRes.getMessage().contains("My Emergency Contacts"));
+        assertTrue(contactsRes.getMessage().contains("112"));
+        assertFalse(contactsRes.hasAction());
+
+        // 11. Nearest police station
+        SafetyChatbotEngine.ChatbotResponse policeRes =
+                SafetyChatbotEngine.getResponse("Where is the nearest police station?");
+        assertFalse(policeRes.getMessage().equals(welcome));
+        assertTrue(policeRes.hasAction());
+        assertEquals(ChatMessage.ACTION_OPEN_NEARBY_POLICE, policeRes.getActionType());
+        assertEquals(SafetyChatbotEngine.ACTION_BUTTON_FIND_POLICE, policeRes.getActionLabel());
+    }
+
+    @Test
     public void chatMessage_hasActionOnlyForBotWithActionAndLabel() {
         ChatMessage botWithAction = new ChatMessage(
                 "Tap below",

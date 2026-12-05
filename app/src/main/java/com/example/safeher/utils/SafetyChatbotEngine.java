@@ -23,22 +23,51 @@ public final class SafetyChatbotEngine {
                     + "If you are in danger, call 112 (India's emergency helpline) immediately "
                     + "or reach out to your trusted contacts directly.";
 
+    private static final String EMERGENCY_RESPONSE =
+            "Emergency Safety Steps — Act Right Away:\n"
+                    + "1. Call 112 (India's national emergency helpline) immediately from your phone dialer.\n"
+                    + "2. Move right away to a bright, populated place such as an open shop, hotel reception, security guard post, or busy main road.\n"
+                    + "3. Call a trusted family member or friend and keep them on speakerphone while sharing your exact landmark.\n"
+                    + "4. Trigger the SOS button on SafeHer's Home tab to send SMS alerts with your GPS location to saved emergency contacts, or call them directly.\n\n"
+                    + EMERGENCY_NOTE;
+
+    private static final String CONTACTS_RESPONSE =
+            "Contacting Trusted People in SafeHer:\n"
+                    + "• Open Safety & Settings → My Emergency Contacts (or Home → My Emergency Contacts) to view, add, or edit your trusted numbers.\n"
+                    + "• Keep 2–3 reachable family members or close friends saved.\n"
+                    + "• Before commuting, send a trusted contact your route, vehicle number, and expected arrival time.\n"
+                    + "• Note: This chatbot cannot message or call your contacts automatically—use your phone to call them directly, or dial 112 in an emergency (and check the Home SOS screen).\n\n"
+                    + EMERGENCY_NOTE;
+
     private static final List<SafetyRule> RULES = Collections.unmodifiableList(Arrays.asList(
             // 1. Immediate emergency / calling for help quickly
             new SafetyRule(
                     new String[]{
                             "immediate help", "urgent help", "call for help", "help quickly",
-                            "quick help", "help me", "need help", "get help", "emergency",
+                            "quick help", "help me", "need help", "get help",
                             "in danger", "danger", "attack", "assault", "threat", "panic",
                             "kidnap", "hurt", "bleeding", "112", "100", "911",
                             "unsafe now", "in trouble", "police now"
                     },
-                    "Emergency Safety Steps — Act Right Away:\n"
-                            + "1. Call 112 (India's national emergency helpline) immediately from your phone dialer.\n"
-                            + "2. Move right away to a bright, populated place such as an open shop, hotel reception, security guard post, or busy main road.\n"
-                            + "3. Call a trusted family member or friend and keep them on speakerphone while sharing your exact landmark.\n"
-                            + "4. You can also check the Home tab's SOS screen, though in a real emergency dial 112 or your saved contacts directly.\n\n"
-                            + EMERGENCY_NOTE,
+                    EMERGENCY_RESPONSE,
+                    ChatMessage.ACTION_NONE,
+                    ""
+            ),
+            // 2. Specific emergency/trusted contacts questions (before generic "emergency")
+            new SafetyRule(
+                    new String[]{
+                            "emergency contact", "emergency contacts",
+                            "trusted contact", "trusted contacts",
+                            "add contact", "manage contacts"
+                    },
+                    CONTACTS_RESPONSE,
+                    ChatMessage.ACTION_NONE,
+                    ""
+            ),
+            // 3. Generic emergency keyword
+            new SafetyRule(
+                    new String[]{"emergency"},
+                    EMERGENCY_RESPONSE,
                     ChatMessage.ACTION_NONE,
                     ""
             ),
@@ -50,9 +79,9 @@ public final class SafetyChatbotEngine {
                     },
                     "How SOS Works in SafeHer:\n"
                             + "• If you are in immediate danger right now, dial 112 directly from your phone first.\n"
-                            + "• To view the SOS screen in SafeHer, open the Home tab and tap the red SOS button.\n"
-                            + "• Please note: SOS alert automation belongs to the SOS module (currently UI preview on this branch), and this chatbot cannot send SOS alerts or track your location for you.\n"
-                            + "• Keep your trusted numbers updated in My Emergency Contacts so you can call or message them quickly.\n\n"
+                            + "• To activate SOS in SafeHer, open the Home tab and tap the red SOS button.\n"
+                            + "• After loading your saved Emergency Contacts, a 5-second countdown starts (or tap \"Trigger Now\"). Once confirmed, SafeHer requests your GPS location, sends SMS alerts to your contacts, records the SOS alert in Firestore, and can share live location until you tap Stop.\n"
+                            + "• You can also configure Distress Detection or Voice-Activated SOS in the Safety tab. Note that this chatbot itself cannot send SOS alerts or track your location from chat.\n\n"
                             + EMERGENCY_NOTE,
                     ChatMessage.ACTION_NONE,
                     ""
@@ -133,20 +162,14 @@ public final class SafetyChatbotEngine {
                     ChatMessage.ACTION_NONE,
                     ""
             ),
-            // 8. Contacting trusted people / emergency contacts
+            // 8. Contacting trusted people / emergency contacts (general keywords)
             new SafetyRule(
                     new String[]{
-                            "emergency contact", "emergency contacts", "trusted contact",
-                            "trusted contacts", "contact", "contacts", "trusted",
+                            "contact", "contacts", "trusted",
                             "family", "friend", "friends", "parents", "mom",
                             "notify", "call someone", "share location"
                     },
-                    "Contacting Trusted People in SafeHer:\n"
-                            + "• Open Safety & Settings → My Emergency Contacts (or Home → My Emergency Contacts) to view, add, or edit your trusted numbers.\n"
-                            + "• Keep 2–3 reachable family members or close friends saved.\n"
-                            + "• Before commuting, send a trusted contact your route, vehicle number, and expected arrival time.\n"
-                            + "• Note: This chatbot cannot message or call your contacts automatically—use your phone to call them directly, or dial 112 in an emergency (and check the Home SOS screen).\n\n"
-                            + EMERGENCY_NOTE,
+                    CONTACTS_RESPONSE,
                     ChatMessage.ACTION_NONE,
                     ""
             ),
