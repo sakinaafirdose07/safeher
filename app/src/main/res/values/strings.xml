@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">safeher</string>
+
+    <!-- Safety Chatbot Strings -->
+    <string name="chatbot_title">Safety Assistant</string>
+    <string name="chatbot_subtitle">Offline Safety Helper</string>
+    <string name="chatbot_back_desc">Back to Safety &amp; Settings</string>
+    <string name="chatbot_disclaimer">Basic offline helper — NOT an emergency service. In danger, use SafeHer SOS on Home or call local emergency services (112 / 100 / 911).</string>
+    <string name="chatbot_input_hint">Ask a safety question…</string>
+    <string name="chatbot_send">Send</string>
+    <string name="chatbot_chip_emergency">Emergency steps</string>
+    <string name="chatbot_chip_contacts">Trusted contacts</string>
+    <string name="chatbot_chip_journey">Journey safety</string>
+    <string name="chatbot_chip_nearby">Nearby help</string>
+    <string name="chatbot_action_find_police">Find Nearby Police Stations</string>
+    <string name="chatbot_nearby_unavailable_title">Nearby Police Module Unavailable</string>
+    <string name="chatbot_nearby_unavailable_msg">The Nearby Police &amp; 112 screen (NearbyPoliceActivity) is not present in this branch yet. You can return to Safety &amp; Settings or call local emergency services (112 / 100 / 911) directly.</string>
+    <string name="chatbot_open_safety_screen">Go to Safety Screen</string>
 </resources>
