@@ -3,6 +3,17 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -25,6 +36,44 @@
         <activity
             android:name=".activities.EmergencyContactsActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.SosResultActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.NearbyPoliceActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.DistressDetectionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.FakeCallSetupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.FakeIncomingCallActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.FakeActiveCallActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.VoiceSosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.LiveSosViewerActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="safeher"
+                    android:host="live-sos" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".services.LiveLocationSharingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
         <activity
             android:name=".MainActivity"
             android:exported="true">

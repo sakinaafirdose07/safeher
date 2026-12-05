@@ -22,14 +22,20 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.safeher.R;
+import com.example.safeher.activities.DistressDetectionActivity;
 import com.example.safeher.activities.EmergencyContactsActivity;
+import com.example.safeher.activities.FakeCallSetupActivity;
+import com.example.safeher.activities.LiveSosViewerActivity;
+import com.example.safeher.activities.NearbyPoliceActivity;
+import com.example.safeher.activities.SosResultActivity;
+import com.example.safeher.activities.VoiceSosActivity;
 import com.example.safeher.models.EmergencyContact;
 import com.example.safeher.repositories.EmergencyContactRepository;
 import com.example.safeher.repositories.RepositoryCallback;
 import com.example.safeher.utils.FirebaseConfig;
+import com.example.safeher.utils.SosSessionManager;
 import com.example.safeher.utils.UiFactory;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
 
@@ -67,29 +73,61 @@ public class SafetyFragment extends Fragment {
         tvContactsSubtitle = findSubtitleTextView(contactsCard);
         rootCol.addView(contactsCard, UiFactory.matchWrapParams(context, 18));
 
-        // Nearby Help placeholder (Member 3)
+        // Nearby Help module (reused for live police station discovery & 112)
         MaterialCardView nearbyCard = UiFactory.createActionCard(
                 context, R.drawable.ic_location, UiFactory.COLOR_SECONDARY,
-                "Nearby Help (Member 3 Placeholder)",
-                "Google Maps police stations, hospitals & safe zones module",
-                v -> new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("Nearby Help (Member 3 Placeholder)")
-                        .setMessage("Finding nearby police stations, hospitals, and safe zones using Google Maps API & GPS will be implemented by Member 3.")
-                        .setPositiveButton("OK", null)
-                        .show());
+                "Nearby Help — Police & 112",
+                "Find nearest police stations, directions, phone & 112 help",
+                v -> startActivity(new Intent(requireContext(), NearbyPoliceActivity.class)));
         rootCol.addView(nearbyCard, UiFactory.matchWrapParams(context, 12));
 
-        // SOS configuration placeholder (Member 2)
-        MaterialCardView sosCard = UiFactory.createActionCard(
+        // Distress Detection module (Member 3 - Step 7)
+        MaterialCardView distressCard = UiFactory.createActionCard(
                 context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
-                "SOS Alert Engine (Member 2 Placeholder)",
-                "Reads saved contacts via EmergencyContactRepository for SMS/GPS alerts",
-                v -> new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("SOS Alert Engine (Member 2)")
-                        .setMessage("Member 2 will retrieve your Firestore emergency contacts via EmergencyContactRepository to send SOS alerts using Android SMS Manager and GPS.")
-                        .setPositiveButton("OK", null)
-                        .show());
-        rootCol.addView(sosCard, UiFactory.matchWrapParams(context, 12));
+                "Distress Detection",
+                "Foreground fall & shake monitoring with SOS countdown",
+                v -> startActivity(new Intent(requireContext(), DistressDetectionActivity.class)));
+        rootCol.addView(distressCard, UiFactory.matchWrapParams(context, 12));
+
+        // Voice-Activated SOS module
+        MaterialCardView voiceSosCard = UiFactory.createActionCard(
+                context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
+                "Voice-Activated SOS",
+                "Foreground speech recognition to trigger emergency SOS",
+                v -> startActivity(new Intent(requireContext(), VoiceSosActivity.class)));
+        rootCol.addView(voiceSosCard, UiFactory.matchWrapParams(context, 12));
+
+        // Fake Call Assistance module (Member 3 - Step 10)
+        MaterialCardView fakeCallCard = UiFactory.createActionCard(
+                context, R.drawable.ic_person, UiFactory.COLOR_PRIMARY,
+                "Fake Call Assistance",
+                "Simulate an incoming call to exit unsafe situations",
+                v -> startActivity(new Intent(requireContext(), FakeCallSetupActivity.class)));
+        rootCol.addView(fakeCallCard, UiFactory.matchWrapParams(context, 12));
+
+        // Track Live SOS Location (contact-facing screen)
+        MaterialCardView liveTrackerCard = UiFactory.createActionCard(
+                context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
+                "Track Shared Live SOS",
+                "Enter a Session ID & Share Code to follow a contact's live location",
+                v -> startActivity(new Intent(requireContext(), LiveSosViewerActivity.class)));
+        rootCol.addView(liveTrackerCard, UiFactory.matchWrapParams(context, 12));
+
+        // Latest SOS Session Status shortcut
+        MaterialCardView sosStatusCard = UiFactory.createActionCard(
+                context, R.drawable.ic_contacts, UiFactory.COLOR_PRIMARY,
+                "Latest SOS Status & Summary",
+                "View per-contact SMS status, Cloud Log & live sharing controls",
+                v -> {
+                    if (SosSessionManager.getInstance().getCurrentSession() != null) {
+                        startActivity(new Intent(requireContext(), SosResultActivity.class));
+                    } else {
+                        android.widget.Toast.makeText(requireContext(),
+                                "No SOS session has been started yet.",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                });
+        rootCol.addView(sosStatusCard, UiFactory.matchWrapParams(context, 12));
 
         // Safety Assistant Chatbot (Member 4)
         MaterialCardView chatbotCard = UiFactory.createActionCard(
