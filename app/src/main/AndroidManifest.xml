@@ -58,6 +58,9 @@
             android:name=".activities.VoiceSosActivity"
             android:exported="false" />
         <activity
+            android:name=".activities.VehicleVerificationActivity"
+            android:exported="false" />
+        <activity
             android:name=".activities.LiveSosViewerActivity"
             android:exported="true">
             <intent-filter>

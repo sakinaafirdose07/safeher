@@ -105,6 +105,14 @@ public class SafetyFragment extends Fragment {
                 v -> startActivity(new Intent(requireContext(), FakeCallSetupActivity.class)));
         rootCol.addView(fakeCallCard, UiFactory.matchWrapParams(context, 12));
 
+        // Vehicle Verification module (Offline Demo)
+        MaterialCardView vehicleVerifyCard = UiFactory.createActionCard(
+                context, R.drawable.ic_shield, UiFactory.COLOR_SECONDARY,
+                "Vehicle Verification (Demo)",
+                "Check sample vehicle registration records offline",
+                v -> startActivity(new Intent(requireContext(), com.example.safeher.activities.VehicleVerificationActivity.class)));
+        rootCol.addView(vehicleVerifyCard, UiFactory.matchWrapParams(context, 12));
+
         // Track Live SOS Location (contact-facing screen)
         MaterialCardView liveTrackerCard = UiFactory.createActionCard(
                 context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
