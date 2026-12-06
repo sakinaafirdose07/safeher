@@ -44,7 +44,9 @@ service cloud.firestore {
     match /live_sos_sessions/{sessionId} {
       allow list: if false;
       allow get: if request.auth != null
-        && (resource.data.ownerUid == request.auth.uid || resource.data.active == true);
+        && (resource == null
+            || resource.data.ownerUid == request.auth.uid
+            || resource.data.active == true);
       allow create: if request.auth != null
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.sessionId == sessionId
@@ -55,6 +57,60 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid;
       allow delete: if request.auth != null
         && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Safe Journey module: private journey document is strictly owner-only.
+    // Authorized sharing uses capability-token subcollection documents under
+    // safe_journeys/{journeyId}/shares/{shareToken} with no contact phone numbers.
+    match /safe_journeys/{journeyId} {
+      allow list: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+      allow get: if request.auth != null
+        && (resource == null || resource.data.ownerUid == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.journeyId == journeyId
+        && request.resource.data.destination is string
+        && request.resource.data.destination.size() > 0
+        && request.resource.data.status in ['ACTIVE', 'OVERDUE', 'ARRIVED', 'CANCELLED', 'ENDED']
+        && request.resource.data.checkInDurationMinutes is int
+        && request.resource.data.checkInDurationMinutes > 0
+        && request.resource.data.expiresAt is int;
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.journeyId == journeyId
+        && request.resource.data.status in ['ACTIVE', 'OVERDUE', 'ARRIVED', 'CANCELLED', 'ENDED'];
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+
+      match /shares/{shareToken} {
+        allow list: if false;
+        allow get: if request.auth != null
+          && (resource == null
+              || resource.data.ownerUid == request.auth.uid
+              || (resource.data.sharingEnabled == true
+                  && resource.data.expiresAt > request.time.toMillis()));
+        allow create: if request.auth != null
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.journeyId == journeyId
+          && request.resource.data.shareToken == shareToken
+          && request.resource.data.shareToken is string
+          && request.resource.data.shareToken.size() >= 12
+          && request.resource.data.destination is string
+          && request.resource.data.destination.size() > 0
+          && request.resource.data.status in ['ACTIVE', 'OVERDUE', 'ARRIVED', 'CANCELLED', 'ENDED']
+          && request.resource.data.expiresAt is int;
+        allow update: if request.auth != null
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.journeyId == journeyId
+          && request.resource.data.shareToken == shareToken
+          && request.resource.data.status in ['ACTIVE', 'OVERDUE', 'ARRIVED', 'CANCELLED', 'ENDED']
+          && request.resource.data.expiresAt is int;
+        allow delete: if request.auth != null
+          && resource.data.ownerUid == request.auth.uid;
+      }
     }
   }
 }

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeHer — Live Safe Journey Tracker</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FFF8FA; color: #1F1A1C; margin: 0; padding: 20px; }
+    .card { max-width: 520px; margin: 24px auto; background: #FFFFFF; border: 1px solid #E4D5DA; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    h1 { color: #C2185B; font-size: 22px; margin: 0 0 6px; }
+    .sub { color: #6B5E63; font-size: 13px; margin-bottom: 16px; }
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; margin-bottom: 14px; background: #F3E5F5; color: #7B1FA2; }
+    .badge.overdue, .badge.revoked { background: #FFEBEE; color: #D32F2F; }
+    .badge.arrived { background: #E8F5E9; color: #2E7D32; }
+    .row { margin: 8px 0; font-size: 14px; line-height: 1.5; }
+    .label { color: #6B5E63; font-weight: 600; }
+    .btn { display: inline-block; margin-top: 14px; padding: 10px 16px; border-radius: 10px; background: #C2185B; color: #FFF; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .btn.disabled { background: #BDBDBD; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SafeHer Live Journey</h1>
+    <div class="sub">Real-time shared trip status</div>
+    <div id="badge" class="badge">CONNECTING...</div>
+    <div id="content">
+      <div class="row">Authenticating secure viewer session...</div>
+    </div>
+    <a id="mapLink" class="btn disabled" href="#" target="_blank" rel="noopener">Open Latest Location in Google Maps</a>
+  </div>
+
+  <!-- Auto-configured when deployed to Firebase Hosting -->
+  <script src="/__/firebase/10.12.2/firebase-app-compat.js"></script>
+  <script src="/__/firebase/10.12.2/firebase-auth-compat.js"></script>
+  <script src="/__/firebase/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/__/firebase/init.js"></script>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const journeyId = (params.get("journeyId") || "").trim();
+      const token = (params.get("token") || "").trim();
+      const badgeEl = document.getElementById("badge");
+      const contentEl = document.getElementById("content");
+      const mapLinkEl = document.getElementById("mapLink");
+
+      function showError(title, msg) {
+        badgeEl.className = "badge revoked";
+        badgeEl.textContent = title;
+        contentEl.innerHTML = '<div class="row">' + msg + '</div>';
+        mapLinkEl.className = "btn disabled";
+        mapLinkEl.href = "#";
+      }
+
+      if (!journeyId || token.length < 12) {
+        showError("INVALID LINK", "Missing or invalid Journey ID / Share Token.");
+        return;
+      }
+
+      if (typeof firebase === "undefined") {
+        showError("HOSTING REQUIRED", "Firebase Hosting SDK not loaded. Deploy firebase-hosting to Firebase Hosting.");
+        return;
+      }
+
+      let unsubscribe = null;
+      firebase.auth().signInAnonymously().then(function () {
+        const ref = firebase.firestore()
+          .collection("safe_journeys")
+          .doc(journeyId)
+          .collection("shares")
+          .doc(token);
+
+        unsubscribe = ref.onSnapshot(function (snap) {
+          if (!snap.exists) {
+            showError("UNAVAILABLE", "Shared journey not found or token is invalid.");
+            return;
+          }
+          const data = snap.data() || {};
+          const status = data.status || "ACTIVE";
+          const sharingEnabled = data.sharingEnabled === true;
+
+          if (!sharingEnabled || status === "ENDED" || status === "CANCELLED") {
+            if (unsubscribe) unsubscribe();
+            showError("SHARING REVOKED", "Live tracking has ended (" + status + "). Access has been revoked.");
+            return;
+          }
+
+          if (status === "ARRIVED") {
+            if (unsubscribe) unsubscribe();
+            badgeEl.className = "badge arrived";
+            badgeEl.textContent = "ARRIVED SAFELY";
+          } else if (status === "OVERDUE") {
+            badgeEl.className = "badge overdue";
+            badgeEl.textContent = "CHECK-IN OVERDUE";
+          } else {
+            badgeEl.className = "badge";
+            badgeEl.textContent = "LIVE TRACKING ACTIVE";
+          }
+
+          const hasCoords = (data.latitude || 0) !== 0 || (data.longitude || 0) !== 0;
+          const updatedText = data.updatedAt ? new Date(data.updatedAt).toLocaleString() : "Waiting...";
+          const nextCheckIn = data.nextCheckInAt ? new Date(data.nextCheckInAt).toLocaleString() : "N/A";
+
+          contentEl.innerHTML =
+            '<div class="row"><span class="label">Traveler:</span> ' + (data.ownerName || "SafeHer User") + '</div>' +
+            '<div class="row"><span class="label">Destination:</span> ' + (data.destination || "-") + '</div>' +
+            '<div class="row"><span class="label">Status:</span> ' + status + '</div>' +
+            '<div class="row"><span class="label">GPS Coordinates:</span> ' +
+              (hasCoords ? data.latitude.toFixed(6) + ", " + data.longitude.toFixed(6) : "Waiting for GPS fix...") + '</div>' +
+            '<div class="row"><span class="label">Next Check-In:</span> ' + nextCheckIn + '</div>' +
+            '<div class="row"><span class="label">Last Updated:</span> ' + updatedText + '</div>';
+
+          if (hasCoords) {
+            mapLinkEl.className = "btn";
+            mapLinkEl.href = "https://maps.google.com/?q=" + data.latitude.toFixed(6) + "," + data.longitude.toFixed(6);
+          } else {
+            mapLinkEl.className = "btn disabled";
+            mapLinkEl.href = "#";
+          }
+        }, function () {
+          if (unsubscribe) unsubscribe();
+          showError("ACCESS REVOKED", "Live tracking is no longer available (revoked, ended, or expired).");
+        });
+      }).catch(function () {
+        showError("AUTH REQUIRED", "Enable Anonymous Sign-In in Firebase Console Authentication to allow browser viewing.");
+      });
+    })();
+  </script>
+</body>
+</html>
