@@ -1,12 +1,18 @@
 package com.example.safeher.activities;
 
 import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.provider.OpenableColumns;
 import android.view.View;
 import android.widget.RadioGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -29,8 +35,27 @@ public class FakeCallSetupActivity extends AppCompatActivity {
     private RadioGroup rgCallDelay;
     private TextView tvScheduledStatus;
     private MaterialButton btnStartConfiguredCall;
+    private TextView tvSelectedVoiceAudio;
+    private MaterialButton btnClearVoiceAudio;
 
     private CountDownTimer delayTimer;
+
+    private final ActivityResultLauncher<String[]> audioPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) {
+                    return;
+                }
+                try {
+                    getContentResolver().takePersistableUriPermission(
+                            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (SecurityException ignored) {
+                    // Some document providers only grant temporary read access.
+                }
+                String displayName = resolveAudioDisplayName(uri);
+                FakeCallConfig.saveVoiceAudio(this, uri.toString(), displayName);
+                refreshVoiceAudioUi();
+                Toast.makeText(this, "Voice recording saved: " + displayName, Toast.LENGTH_SHORT).show();
+            });
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -45,6 +70,18 @@ public class FakeCallSetupActivity extends AppCompatActivity {
         rgCallDelay = findViewById(R.id.rgCallDelay);
         tvScheduledStatus = findViewById(R.id.tvScheduledStatus);
         btnStartConfiguredCall = findViewById(R.id.btnStartConfiguredCall);
+        tvSelectedVoiceAudio = findViewById(R.id.tvSelectedVoiceAudio);
+        MaterialButton btnSelectVoiceAudio = findViewById(R.id.btnSelectVoiceAudio);
+        btnClearVoiceAudio = findViewById(R.id.btnClearVoiceAudio);
+
+        btnSelectVoiceAudio.setOnClickListener(v ->
+                audioPickerLauncher.launch(new String[]{"audio/*"}));
+        btnClearVoiceAudio.setOnClickListener(v -> {
+            FakeCallConfig.clearVoiceAudio(this);
+            refreshVoiceAudioUi();
+            Toast.makeText(this, "Saved voice recording cleared.", Toast.LENGTH_SHORT).show();
+        });
+        refreshVoiceAudioUi();
 
         MaterialButton btnQuickFakeCall = findViewById(R.id.btnQuickFakeCall);
         ChipGroup chipGroupPresets = findViewById(R.id.chipGroupPresets);
@@ -153,6 +190,39 @@ public class FakeCallSetupActivity extends AppCompatActivity {
         intent.putExtra(FakeCallConfig.EXTRA_CALLER_NAME, callerName);
         intent.putExtra(FakeCallConfig.EXTRA_CALLER_INFO, callerInfo);
         startActivity(intent);
+    }
+
+    private void refreshVoiceAudioUi() {
+        if (tvSelectedVoiceAudio == null || btnClearVoiceAudio == null) {
+            return;
+        }
+        String savedUri = FakeCallConfig.getSavedVoiceAudioUri(this);
+        if (savedUri.isEmpty()) {
+            tvSelectedVoiceAudio.setText("No voice recording selected. Choose an audio file to play when answered.");
+            btnClearVoiceAudio.setVisibility(View.GONE);
+        } else {
+            String name = FakeCallConfig.getSavedVoiceAudioName(this);
+            tvSelectedVoiceAudio.setText("Selected: " + (!name.isEmpty() ? name : "Saved audio recording"));
+            btnClearVoiceAudio.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private String resolveAudioDisplayName(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(
+                uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) {
+                    String name = cursor.getString(idx);
+                    if (name != null && !name.trim().isEmpty()) {
+                        return name.trim();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        String last = uri.getLastPathSegment();
+        return last != null && !last.trim().isEmpty() ? last.trim() : "Voice Recording";
     }
 
     @Override

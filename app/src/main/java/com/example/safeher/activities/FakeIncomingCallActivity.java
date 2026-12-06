@@ -25,6 +25,7 @@ public class FakeIncomingCallActivity extends AppCompatActivity {
     private String callerName;
     private String callerInfo;
     private Ringtone ringtone;
+    private boolean callHandled = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -76,6 +77,10 @@ public class FakeIncomingCallActivity extends AppCompatActivity {
     }
 
     private void acceptAndOpenActiveCall() {
+        if (callHandled) {
+            return;
+        }
+        callHandled = true;
         stopRingtoneSafely();
         Intent intent = new Intent(this, FakeActiveCallActivity.class);
         intent.putExtra(FakeCallConfig.EXTRA_CALLER_NAME, callerName);
@@ -85,6 +90,10 @@ public class FakeIncomingCallActivity extends AppCompatActivity {
     }
 
     private void declineAndFinish() {
+        if (callHandled) {
+            return;
+        }
+        callHandled = true;
         stopRingtoneSafely();
         finish();
     }
