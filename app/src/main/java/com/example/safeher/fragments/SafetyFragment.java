@@ -8,18 +8,27 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
+
+
+import androidx.activity.OnBackPressedCallback;
+
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.safeher.R;
+import com.example.safeher.activities.DistressDetectionActivity;
 import com.example.safeher.activities.EmergencyContactsActivity;
+import com.example.safeher.activities.FakeCallSetupActivity;
 import com.example.safeher.activities.LiveSosViewerActivity;
 import com.example.safeher.activities.NearbyPoliceActivity;
 import com.example.safeher.activities.SosResultActivity;
+import com.example.safeher.activities.VoiceSosActivity;
 import com.example.safeher.models.EmergencyContact;
 import com.example.safeher.repositories.EmergencyContactRepository;
 import com.example.safeher.repositories.RepositoryCallback;
@@ -39,6 +48,9 @@ public class SafetyFragment extends Fragment {
     private TextView tvContactsSubtitle;
     private TextView tvFirebaseStatus;
     private EmergencyContactRepository contactRepository;
+    private ScrollView scrollRoot;
+    private FrameLayout chatbotContainer;
+    private OnBackPressedCallback chatbotBackCallback;
 
     @Nullable
     @Override
@@ -69,6 +81,38 @@ public class SafetyFragment extends Fragment {
                 v -> startActivity(new Intent(requireContext(), NearbyPoliceActivity.class)));
         rootCol.addView(nearbyCard, UiFactory.matchWrapParams(context, 12));
 
+        // Distress Detection module (Member 3 - Step 7)
+        MaterialCardView distressCard = UiFactory.createActionCard(
+                context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
+                "Distress Detection",
+                "Foreground fall & shake monitoring with SOS countdown",
+                v -> startActivity(new Intent(requireContext(), DistressDetectionActivity.class)));
+        rootCol.addView(distressCard, UiFactory.matchWrapParams(context, 12));
+
+        // Voice-Activated SOS module
+        MaterialCardView voiceSosCard = UiFactory.createActionCard(
+                context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
+                "Voice-Activated SOS",
+                "Foreground speech recognition to trigger emergency SOS",
+                v -> startActivity(new Intent(requireContext(), VoiceSosActivity.class)));
+        rootCol.addView(voiceSosCard, UiFactory.matchWrapParams(context, 12));
+
+        // Fake Call Assistance module (Member 3 - Step 10)
+        MaterialCardView fakeCallCard = UiFactory.createActionCard(
+                context, R.drawable.ic_person, UiFactory.COLOR_PRIMARY,
+                "Fake Call Assistance",
+                "Simulate an incoming call to exit unsafe situations",
+                v -> startActivity(new Intent(requireContext(), FakeCallSetupActivity.class)));
+        rootCol.addView(fakeCallCard, UiFactory.matchWrapParams(context, 12));
+
+        // Vehicle Verification module (Offline Demo)
+        MaterialCardView vehicleVerifyCard = UiFactory.createActionCard(
+                context, R.drawable.ic_shield, UiFactory.COLOR_SECONDARY,
+                "Vehicle Verification (Demo)",
+                "Check sample vehicle registration records offline",
+                v -> startActivity(new Intent(requireContext(), com.example.safeher.activities.VehicleVerificationActivity.class)));
+        rootCol.addView(vehicleVerifyCard, UiFactory.matchWrapParams(context, 12));
+
         // Track Live SOS Location (contact-facing screen)
         MaterialCardView liveTrackerCard = UiFactory.createActionCard(
                 context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
@@ -93,6 +137,14 @@ public class SafetyFragment extends Fragment {
                 });
         rootCol.addView(sosStatusCard, UiFactory.matchWrapParams(context, 12));
 
+        // Safety Assistant Chatbot (Member 4)
+        MaterialCardView chatbotCard = UiFactory.createActionCard(
+                context, R.drawable.ic_chat, UiFactory.COLOR_PRIMARY,
+                "Safety Assistant Chatbot",
+                "Offline safety guidance, emergency steps & tips",
+                v -> openSafetyChatbot());
+        rootCol.addView(chatbotCard, UiFactory.matchWrapParams(context, 12));
+
         // Firebase Connection Status Card
         MaterialCardView statusCard = UiFactory.createCard(context, 16);
         LinearLayout statusInner = UiFactory.createVerticalContainer(context, 16);
@@ -110,7 +162,71 @@ public class SafetyFragment extends Fragment {
         rootCol.addView(statusCard, UiFactory.matchWrapParams(context, 12));
 
         updateBackendStatus();
-        return UiFactory.createScrollRoot(context, rootCol);
+        scrollRoot = UiFactory.createScrollRoot(context, rootCol);
+
+        FrameLayout rootContainer = new FrameLayout(context);
+        rootContainer.addView(scrollRoot, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        chatbotContainer = new FrameLayout(context);
+        chatbotContainer.setId(R.id.safety_chatbot_container);
+        chatbotContainer.setVisibility(View.GONE);
+        rootContainer.addView(chatbotContainer, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        return rootContainer;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        chatbotBackCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getChildFragmentManager().getBackStackEntryCount() > 0) {
+                    getChildFragmentManager().popBackStack();
+                }
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), chatbotBackCallback);
+        getChildFragmentManager().addOnBackStackChangedListener(this::syncChatbotVisibility);
+        syncChatbotVisibility();
+    }
+
+    private void openSafetyChatbot() {
+        if (!isAdded() || getChildFragmentManager().getBackStackEntryCount() > 0) {
+            return;
+        }
+        if (chatbotContainer != null) {
+            chatbotContainer.setVisibility(View.VISIBLE);
+        }
+        if (scrollRoot != null) {
+            scrollRoot.setVisibility(View.GONE);
+        }
+        if (chatbotBackCallback != null) {
+            chatbotBackCallback.setEnabled(true);
+        }
+        getChildFragmentManager()
+                .beginTransaction()
+                .replace(R.id.safety_chatbot_container, new SafetyChatbotFragment())
+                .addToBackStack("safety_chatbot")
+                .commit();
+    }
+
+    private void syncChatbotVisibility() {
+        if (!isAdded()) {
+            return;
+        }
+        boolean showingChatbot = getChildFragmentManager().getBackStackEntryCount() > 0;
+        if (chatbotContainer != null) {
+            chatbotContainer.setVisibility(showingChatbot ? View.VISIBLE : View.GONE);
+        }
+        if (scrollRoot != null) {
+            scrollRoot.setVisibility(showingChatbot ? View.GONE : View.VISIBLE);
+        }
+        if (chatbotBackCallback != null) {
+            chatbotBackCallback.setEnabled(showingChatbot);
+        }
     }
 
     @Override

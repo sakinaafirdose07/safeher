@@ -31,9 +31,12 @@ import androidx.fragment.app.Fragment;
 
 import com.example.safeher.MainActivity;
 import com.example.safeher.R;
+import com.example.safeher.activities.DistressDetectionActivity;
 import com.example.safeher.activities.EmergencyContactsActivity;
+import com.example.safeher.activities.FakeCallSetupActivity;
 import com.example.safeher.activities.NearbyPoliceActivity;
 import com.example.safeher.activities.SosResultActivity;
+import com.example.safeher.activities.VoiceSosActivity;
 import com.example.safeher.models.EmergencyContact;
 import com.example.safeher.models.SosAlert;
 import com.example.safeher.models.UserProfile;
@@ -225,6 +228,18 @@ public class HomeFragment extends Fragment implements SessionListener {
         addQuickAction(rootCol, context, R.drawable.ic_location, UiFactory.COLOR_SECONDARY,
                 "Nearby Help", "Police stations, directions & 112 help",
                 v -> startActivity(new Intent(requireContext(), NearbyPoliceActivity.class)));
+
+        addQuickAction(rootCol, context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
+                "Distress Detection", "Fall & shake sensor alert with SOS countdown",
+                v -> startActivity(new Intent(requireContext(), DistressDetectionActivity.class)));
+
+        addQuickAction(rootCol, context, R.drawable.ic_shield, UiFactory.COLOR_SOS_RED,
+                "Voice-Activated SOS", "Speak your emergency phrase to trigger SOS",
+                v -> startActivity(new Intent(requireContext(), VoiceSosActivity.class)));
+
+        addQuickAction(rootCol, context, R.drawable.ic_person, UiFactory.COLOR_PRIMARY,
+                "Fake Call Assistance", "Simulate an incoming call discreetly",
+                v -> startActivity(new Intent(requireContext(), FakeCallSetupActivity.class)));
 
         addQuickAction(rootCol, context, R.drawable.ic_settings, UiFactory.COLOR_PRIMARY,
                 "Safety Settings", "Emergency & alert preferences",

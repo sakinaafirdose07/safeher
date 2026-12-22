@@ -50,6 +50,7 @@ public class NearbyPoliceActivity extends AppCompatActivity {
     private Double currentLat;
     private Double currentLng;
     private SosLocationHelper.LocationRequestHandle activeLocationRequest;
+    private int searchGeneration = 0;
 
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -198,6 +199,7 @@ public class NearbyPoliceActivity extends AppCompatActivity {
     }
 
     private void queryPoliceStations(double lat, double lng) {
+        final int requestId = ++searchGeneration;
         progressBar.setVisibility(View.VISIBLE);
         tvLocationStatus.setText(String.format(Locale.US,
                 "Searching police stations within 5 km of %.5f, %.5f...", lat, lng));
@@ -206,14 +208,14 @@ public class NearbyPoliceActivity extends AppCompatActivity {
         PoliceStationHelper.findNearbyPoliceStations(lat, lng, new PoliceStationHelper.PoliceSearchCallback() {
             @Override
             public void onSuccess(List<PoliceStation> stations) {
-                if (isFinishing() || isDestroyed()) {
+                if (isFinishing() || isDestroyed() || requestId != searchGeneration) {
                     return;
                 }
                 progressBar.setVisibility(View.GONE);
                 if (stations.isEmpty()) {
                     tvLocationStatus.setText(String.format(Locale.US,
                             "No police stations returned by OpenStreetMap within 5 km of %.5f, %.5f. "
-                                    + "Use the Google Maps button above to search nearby.", lat, lng));
+                                    + "Use the Google Maps button above to search nearby or Call Emergency 112.", lat, lng));
                     return;
                 }
                 tvLocationStatus.setText(String.format(Locale.US,
@@ -223,12 +225,12 @@ public class NearbyPoliceActivity extends AppCompatActivity {
 
             @Override
             public void onError(String errorMessage) {
-                if (isFinishing() || isDestroyed()) {
+                if (isFinishing() || isDestroyed() || requestId != searchGeneration) {
                     return;
                 }
                 progressBar.setVisibility(View.GONE);
-                tvLocationStatus.setText("Unable to load OpenStreetMap stations: " + errorMessage
-                        + " You can still open Google Maps or call 112.");
+                stationsContainer.removeAllViews();
+                tvLocationStatus.setText("Unable to load OpenStreetMap police stations: " + errorMessage);
             }
         });
     }
@@ -320,6 +322,7 @@ public class NearbyPoliceActivity extends AppCompatActivity {
     }
 
     private void showLocationUnavailable(String reason) {
+        searchGeneration++;
         progressBar.setVisibility(View.GONE);
         tvLocationStatus.setText("Location unavailable: " + reason);
     }

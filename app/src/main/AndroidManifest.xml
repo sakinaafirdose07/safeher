@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-feature
         android:name="android.hardware.telephony"
@@ -42,6 +43,24 @@
             android:name=".activities.NearbyPoliceActivity"
             android:exported="false" />
         <activity
+            android:name=".activities.DistressDetectionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.FakeCallSetupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.FakeIncomingCallActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.FakeActiveCallActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.VoiceSosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.VehicleVerificationActivity"
+            android:exported="false" />
+        <activity
             android:name=".activities.LiveSosViewerActivity"
             android:exported="true">
             <intent-filter>
@@ -54,8 +73,34 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".activities.SharedJourneyViewerActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="safeher"
+                    android:host="journey" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="safeher-4c61a.web.app"
+                    android:pathPrefix="/track" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".services.LiveLocationSharingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <service
+            android:name=".services.SafeJourneyTrackingService"
             android:exported="false"
             android:foregroundServiceType="location" />
         <activity

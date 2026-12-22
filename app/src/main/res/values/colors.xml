@@ -2,4 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- SafeHer UI Palette (matching UiFactory) -->
+    <color name="safeher_primary">#FFC2185B</color>
+    <color name="safeher_primary_container">#FFFCE4EC</color>
+    <color name="safeher_secondary">#FF7B1FA2</color>
+    <color name="safeher_secondary_container">#FFF3E5F5</color>
+    <color name="safeher_sos_red">#FFD32F2F</color>
+    <color name="safeher_background">#FFFFF8FA</color>
+    <color name="safeher_surface">#FFFFFFFF</color>
+    <color name="safeher_outline">#FFE4D5DA</color>
+    <color name="safeher_text_primary">#FF1F1A1C</color>
+    <color name="safeher_text_secondary">#FF6B5E63</color>
+    <color name="safeher_warn_bg">#FFFFF3CD</color>
+    <color name="safeher_warn_text">#FF664D03</color>
+    <color name="safeher_warn_stroke">#FFFFDA6A</color>
 </resources>
