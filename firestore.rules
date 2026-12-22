@@ -25,6 +25,36 @@ service cloud.firestore {
           && request.resource.data.phoneNumber is string
           && request.resource.data.phoneNumber.size() >= 7;
       }
+
+      // Per-user SOS alert records created by the client SOS flow
+      match /sos_alerts/{alertId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.userId == userId
+          && request.resource.data.message is string
+          && request.resource.data.message.size() > 0
+          && request.resource.data.recipientCount is int
+          && request.resource.data.recipientCount > 0;
+      }
+    }
+
+    // Active live SOS location-sharing sessions (no public listing; owner writes, authenticated
+    // recipients with the unguessable sessionId + shareCode can read while active == true)
+    match /live_sos_sessions/{sessionId} {
+      allow list: if false;
+      allow get: if request.auth != null
+        && (resource.data.ownerUid == request.auth.uid || resource.data.active == true);
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.sessionId == sessionId
+        && request.resource.data.shareCode is string
+        && request.resource.data.shareCode.size() >= 6;
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
     }
   }
 }

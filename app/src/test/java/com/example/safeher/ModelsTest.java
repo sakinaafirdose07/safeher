@@ -1,11 +1,17 @@
 package com.example.safeher;
 
 import com.example.safeher.models.EmergencyContact;
+import com.example.safeher.models.LiveSosSession;
+import com.example.safeher.models.PoliceStation;
+import com.example.safeher.models.SosAlert;
 import com.example.safeher.models.UserProfile;
 
 import org.junit.Test;
 
+import java.util.Collections;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Unit tests for SafeHer data models.
@@ -30,5 +36,28 @@ public class ModelsTest {
         assertEquals("uid123", contact.getUserId());
         assertEquals("Mom", contact.getName());
         assertEquals("+919876543210", contact.getPhoneNumber());
+    }
+
+    @Test
+    public void sosModels_gettersAndSettersWork() {
+        SosAlert alert = new SosAlert(
+                "a1", "uid1", "Ananya", "Help!", true, 12.97, 77.59, 10f, "gps",
+                1, Collections.singletonList("+919876543210"), 1, 0, "sms_sent", 1000L
+        );
+        alert.setSessionId("SOS-1234");
+        alert.setLiveSharingEnabled(true);
+        assertEquals("SOS-1234", alert.getSessionId());
+        assertTrue(alert.isLiveSharingEnabled());
+
+        LiveSosSession live = new LiveSosSession(
+                "SOS-1234", "uid1", "Ananya", "AB12CD", true,
+                12.97, 77.59, 8f, "gps", 1000L, 2000L, 0L
+        );
+        assertTrue(live.isActive());
+        assertEquals("AB12CD", live.getShareCode());
+
+        PoliceStation station = new PoliceStation("Central Station", "Main Rd", 12.97, 77.59, 450f, "080-2222");
+        assertEquals("450 m away", station.formatDistance());
+        assertTrue(station.hasPhoneNumber());
     }
 }
